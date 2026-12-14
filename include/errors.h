@@ -1,0 +1,26 @@
+#ifndef ERRORS_H
+#define ERRORS_H
+
+#include <stddef.h>
+
+// Макрос для условной компиляции проверки параметров VA функции как у printf
+#if defined(__GNUC__) || defined(__clang__)
+#define PRINTF_LIKE(fmt_idx, arg_idx) __attribute__((format(printf, fmt_idx, arg_idx)))
+#else
+#define PRINTF_LIKE(fmt_idx, arg_idx)
+#endif
+
+/// @brief Вывод в stderr сообщения об ошибке в файле
+/// @param filename Имя файла с ошибкой
+/// @param line_no Номер строки с ошибкой
+/// @param fmt Формат строки сообщения
+/// @param ... Аргументы функции для подстановки в строку формата
+void errors_report(const char *filename, size_t line_no, const char *fmt, ...) PRINTF_LIKE(3, 4);
+
+/// @brief Вывод в stderr сообщения об ошибке
+/// @param filename Имя файла с ошибкой
+/// @param fmt Формат строки сообщения
+/// @param ... Аргументы функции для подстановки в строку формата
+void errors_report_file(const char *filename, const char *fmt, ...) PRINTF_LIKE(2, 3);
+
+#endif
