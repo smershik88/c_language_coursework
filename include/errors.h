@@ -11,14 +11,14 @@
 #endif
 
 /// @brief Вывод в stderr сообщения об ошибке в файле
-/// @param filename Имя файла с ошибкой
+/// @param filename Имя файла с ошибкой, если NULL то <stdin>
 /// @param line_no Номер строки с ошибкой
 /// @param fmt Формат строки сообщения
 /// @param ... Аргументы функции для подстановки в строку формата
 void errors_report(const char *filename, size_t line_no, const char *fmt, ...) PRINTF_LIKE(3, 4);
 
 /// @brief Вывод в stderr сообщения об ошибке
-/// @param filename Имя файла с ошибкой
+/// @param filename Имя файла с ошибкой, если NULL то <stdin>
 /// @param fmt Формат строки сообщения
 /// @param ... Аргументы функции для подстановки в строку формата
 void errors_report_file(const char *filename, const char *fmt, ...) PRINTF_LIKE(2, 3);
