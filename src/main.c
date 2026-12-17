@@ -1,6 +1,7 @@
 #include "cli_args.h"
 #include "errors.h"
 #include "sensor_data.h"
+#include "temp_stats.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,9 +14,9 @@ int main(int argc, char *argv[])
     SensorArray_t sensor_array;
 
     SensorRecord_t records[] = {
-        {.year = 2026, .month = 12, .day = 20, .hour = 16, .minute = 10, .temperature = -10},
-        {.year = 2026, .month = 12, .day = 20, .hour = 16, .minute = 10, .temperature = -10},
-        {.year = 2026, .month = 12, .day = 20, .hour = 16, .minute = 10, .temperature = -10}};
+        {.year = 2026, .month = 12, .day = 20, .hour = 16, .minute = 10, .temperature = -5},
+        {.year = 2026, .month = 10, .day = 20, .hour = 16, .minute = 10, .temperature = -10},
+        {.year = 2026, .month = 12, .day = 20, .hour = 16, .minute = 10, .temperature = 10}};
 
     bool cli_parse_result = cli_parse(argc, argv, &cfg);
 
@@ -37,7 +38,12 @@ int main(int argc, char *argv[])
     array_push(&sensor_array, &records[1]);
     array_push(&sensor_array, &records[2]);
 
-    printf("temp = %d\n", sensor_array.data[1].temperature);
+    MonthlyStats_t months[12] = {0};
+    YearlyStats_t year = {0};
+
+    ts_compute_stats(&sensor_array, months, &year);
+    ts_print_month(&months[11]);
+    ts_print_year(&year);
 
     array_free(&sensor_array);
 
