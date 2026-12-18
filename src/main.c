@@ -8,12 +8,12 @@
 
 int main(int argc, char *argv[])
 {
-    AppConfig_t cfg = {.filename = NULL, .month_filter = 0, .verbose = false, .show_help = false};
+    app_config_t cfg = {.filename = NULL, .month_filter = 0, .verbose = false, .show_help = false};
 
     const size_t initial_capacity = 32U;
-    SensorArray_t sensor_array;
+    sensor_array_t sensor_array;
 
-    SensorRecord_t records[] = {
+    sensor_record_t records[] = {
         {.year = 2026, .month = 12, .day = 20, .hour = 16, .minute = 10, .temperature = -5},
         {.year = 2026, .month = 10, .day = 20, .hour = 16, .minute = 10, .temperature = -10},
         {.year = 2026, .month = 12, .day = 20, .hour = 16, .minute = 10, .temperature = 10}};
@@ -38,8 +38,8 @@ int main(int argc, char *argv[])
     array_push(&sensor_array, &records[1]);
     array_push(&sensor_array, &records[2]);
 
-    MonthlyStats_t months[12] = {0};
-    YearlyStats_t year = {0};
+    monthly_stats_t months[12] = {0};
+    yearly_stats_t year = {0};
 
     ts_compute_stats(&sensor_array, months, &year);
     ts_print_month(&months[11]);

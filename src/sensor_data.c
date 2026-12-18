@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-bool array_init(SensorArray_t *arr, size_t initial_capacity)
+bool array_init(sensor_array_t *arr, size_t initial_capacity)
 {
     if (arr == NULL)
     {
@@ -22,7 +22,7 @@ bool array_init(SensorArray_t *arr, size_t initial_capacity)
         return true;
     }
 
-    arr->data = malloc(sizeof(SensorRecord_t) * initial_capacity);
+    arr->data = malloc(sizeof(sensor_record_t) * initial_capacity);
     if (arr->data == NULL)
     {
         return false;
@@ -32,7 +32,7 @@ bool array_init(SensorArray_t *arr, size_t initial_capacity)
     return true;
 }
 
-bool array_push(SensorArray_t *arr, const SensorRecord_t *rec)
+bool array_push(sensor_array_t *arr, const sensor_record_t *rec)
 {
     const size_t min_capacity = 16U;
 
@@ -44,7 +44,7 @@ bool array_push(SensorArray_t *arr, const SensorRecord_t *rec)
     // Если достигнут предел вместимости
     if (arr->size == arr->capacity)
     {
-        SensorRecord_t *reallocated = NULL;
+        sensor_record_t *reallocated = NULL;
         size_t new_capacity = arr->capacity > 0 ? arr->capacity * 2U : min_capacity;
 
         // Проверка на переполнение size_t
@@ -69,7 +69,7 @@ bool array_push(SensorArray_t *arr, const SensorRecord_t *rec)
     return true;
 }
 
-void array_free(SensorArray_t *arr)
+void array_free(sensor_array_t *arr)
 {
     free(arr->data);
     arr->size = 0;

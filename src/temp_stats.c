@@ -1,24 +1,27 @@
+#include "temp_stats.h"
 #include <inttypes.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
-#include <temp_stats.h>
 
-void ts_compute_stats(const SensorArray_t *arr, MonthlyStats_t months[12], YearlyStats_t *year)
+void ts_compute_stats(const sensor_array_t *arr, monthly_stats_t months[12], yearly_stats_t *year)
 {
     int32_t month_sum[12] = {0};
     uint32_t month_records_count[12] = {0};
-    int8_t month_min[12] = {0}, month_max[12] = {0};
+    int8_t month_min[12] = {0};
+    int8_t month_max[12] = {0};
     bool month_is_init[12] = {false};
 
     int32_t year_sum = 0;
     uint32_t year_records_count = 0;
-    int8_t year_min = 0, year_max = 0;
+    int8_t year_min = 0;
+    int8_t year_max = 0;
     bool year_is_init = false;
 
     // Проход по всем записям в массиве данных
     for (size_t i = 0; i < arr->size; ++i)
     {
-        const SensorRecord_t *record = &arr->data[i];
+        const sensor_record_t *record = &arr->data[i];
         uint8_t month_index = record->month - 1;
 
         if (month_index > 11)
@@ -99,25 +102,27 @@ void ts_compute_stats(const SensorArray_t *arr, MonthlyStats_t months[12], Yearl
     }
 }
 
-void ts_print_month(const MonthlyStats_t *m)
+void ts_print_month(const monthly_stats_t *m)
 {
     if (!m->has_data)
     {
         printf("Month %2" PRIu8 ": no data\n", m->month);
         return;
     }
+
     printf("Month %2" PRIu8 ":\tavg = %6.2lf  min = %3" PRId8 "  max = %3" PRId8
            "  (records: %" PRIu32 ")\n",
            m->month, m->avg, m->min, m->max, m->count);
 }
 
-void ts_print_year(const YearlyStats_t *y)
+void ts_print_year(const yearly_stats_t *y)
 {
     if (!y->has_data)
     {
         printf("Year: no data\n");
         return;
     }
+
     printf("Year:\t\tavg = %6.2lf  min = %3" PRId8 "  max = %3" PRId8 "  (records: %" PRIu32 ")\n",
            y->avg, y->min, y->max, y->count);
 }

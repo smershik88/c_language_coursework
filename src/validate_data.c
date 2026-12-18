@@ -9,34 +9,34 @@
 /// @return Результат, true - успех, false - ошибка
 static bool is_in_range(int32_t value, int32_t from, int32_t to);
 
-bool validate_year(uint16_t year)
+bool validate_year(uint16_t y)
 {
-    return is_in_range(year, YEAR_MIN, YEAR_MAX);
+    return is_in_range(y, YEAR_MIN, YEAR_MAX);
 }
 
-bool validate_month(uint8_t month)
+bool validate_month(uint8_t m)
 {
-    return is_in_range(month, MONTH_MIN, MONTH_MAX);
+    return is_in_range(m, MONTH_MIN, MONTH_MAX);
 }
 
-bool validate_day(uint8_t day)
+bool validate_day(uint8_t d)
 {
-    return is_in_range(day, DAY_MIN, DAY_MAX);
+    return is_in_range(d, DAY_MIN, DAY_MAX);
 }
 
-bool validate_hour(uint8_t hour)
+bool validate_hour(uint8_t h)
 {
-    return is_in_range(hour, HOUR_MIN, HOUR_MAX);
+    return is_in_range(h, HOUR_MIN, HOUR_MAX);
 }
 
-bool validate_minute(uint8_t minute)
+bool validate_minute(uint8_t m)
 {
-    return is_in_range(minute, MINUTE_MIN, MINUTE_MAX);
+    return is_in_range(m, MINUTE_MIN, MINUTE_MAX);
 }
 
-bool validate_temperature(int8_t temperature)
+bool validate_temperature(int8_t t)
 {
-    return is_in_range(temperature, TEMP_MIN, TEMP_MAX);
+    return is_in_range(t, TEMP_MIN, TEMP_MAX);
 }
 
 static bool is_in_range(int32_t value, int32_t from, int32_t to)

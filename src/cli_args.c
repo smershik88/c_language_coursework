@@ -7,7 +7,7 @@
 #include <stdio.h>
 #include <unistd.h>
 
-bool cli_parse(int argc, char *argv[], AppConfig_t *cfg)
+bool cli_parse(int argc, char *argv[], app_config_t *cfg)
 {
     int opt = 0;
     bool is_opt_error = false;

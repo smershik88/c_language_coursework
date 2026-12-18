@@ -2,10 +2,10 @@
 #include <stdarg.h>
 #include <stdio.h>
 
-void errors_report(const char *filename, size_t line_no, const char *fmt, ...)
+void errors_report(const char *filename, size_t line_number, const char *fmt, ...)
 {
     va_list ap;
-    (void)fprintf(stderr, "%s:%zu: ", filename ? filename : "<stdin>", line_no);
+    (void)fprintf(stderr, "%s:%zu: ", filename ? filename : "<stdin>", line_number);
     va_start(ap, fmt);
     (void)vfprintf(stderr, fmt, ap);
     va_end(ap);

@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-// Ограничения значений данных
+// Ограничения величин
 #define YEAR_MIN 1900U
 #define YEAR_MAX 2100U
 #define MONTH_MIN 1U
@@ -19,33 +19,33 @@
 #define TEMP_MAX 99
 
 /// @brief Валидация значения года
-/// @param year Год
+/// @param y Год
 /// @return Результат, true - успех, false - ошибка
-bool validate_year(uint16_t year);
+bool validate_year(uint16_t y);
 
 /// @brief Валидация значения месяца
-/// @param year Месяц
+/// @param m Месяц
 /// @return Результат, true - успех, false - ошибка
-bool validate_month(uint8_t month);
+bool validate_month(uint8_t m);
 
 /// @brief Валидация значения дня
-/// @param year День
+/// @param d День
 /// @return Результат, true - успех, false - ошибка
-bool validate_day(uint8_t day);
+bool validate_day(uint8_t d);
 
 /// @brief Валидация значения часа
-/// @param year Час
+/// @param h Час
 /// @return Результат, true - успех, false - ошибка
-bool validate_hour(uint8_t hour);
+bool validate_hour(uint8_t h);
 
 /// @brief Валидация значения минуты
-/// @param year Минута
+/// @param m Минута
 /// @return Результат, true - успех, false - ошибка
-bool validate_minute(uint8_t minute);
+bool validate_minute(uint8_t m);
 
 /// @brief Валидация значения температуры
-/// @param year Температура
+/// @param t Температура
 /// @return Результат, true - успех, false - ошибка
-bool validate_temperature(int8_t temperature);
+bool validate_temperature(int8_t t);
 
 #endif
