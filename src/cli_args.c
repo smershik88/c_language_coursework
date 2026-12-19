@@ -93,7 +93,7 @@ bool cli_parse(int argc, char *argv[], app_config_t *cfg)
 
     // Если флаг месяца был передан с параметром, но его значение некорректное
     if (month_string != "default" &&
-        (!month_string_to_uint8(month_string, &month) || !validate_month(month)))
+        (!conv_string_to(month_string, &month) || !validate_month(month)))
     {
         errors_report_file(NULL, "ERROR: \"%s\" %s\n", month_string, MSG_INVALID_MONTH);
         return false;

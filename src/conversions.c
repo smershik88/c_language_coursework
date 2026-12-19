@@ -3,9 +3,9 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-bool month_string_to_uint8(char *month_string, uint8_t *month)
+bool conv_string_to_uint16(const char *string, uint16_t *uint16_ptr)
 {
-    if (month_string == NULL || month == NULL)
+    if (string == NULL || uint16_ptr == NULL)
     {
         return false;
     }
@@ -13,16 +13,64 @@ bool month_string_to_uint8(char *month_string, uint8_t *month)
     char *endptr;
     errno = 0; // Обязательно сбрасываем перед вызовом
 
-    long month_long = strtol(month_string, &endptr, 10);
+    long value = strtol(string, &endptr, 10);
 
-    // Если строка не распарсилась в число полностью или входит в допустимый диапазон
-    if (endptr == month_string || *endptr != '\0' ||
-        (errno == ERANGE && (month_long == LONG_MAX || month_long == LONG_MIN)) ||
-        month_long > UINT8_MAX || month_long < 0)
+    // Если строка не преобразовалась в число полностью или входит в допустимый диапазон
+    if (endptr == string || *endptr != '\0' ||
+        (errno == ERANGE && (value == LONG_MAX || value == LONG_MIN)) || value > UINT16_MAX ||
+        value < 0)
     {
         return false;
     }
 
-    *month = (uint8_t)month_long;
+    *uint16_ptr = (uint16_t)value;
+    return true;
+}
+
+bool conv_string_to_uint8(const char *string, uint8_t *uint16_ptr)
+{
+    if (string == NULL || uint16_ptr == NULL)
+    {
+        return false;
+    }
+
+    char *endptr;
+    errno = 0; // Обязательно сбрасываем перед вызовом
+
+    long value = strtol(string, &endptr, 10);
+
+    // Если строка не преобразовалась в число полностью или входит в допустимый диапазон
+    if (endptr == string || *endptr != '\0' ||
+        (errno == ERANGE && (value == LONG_MAX || value == LONG_MIN)) || value > UINT8_MAX ||
+        value < 0)
+    {
+        return false;
+    }
+
+    *uint16_ptr = (uint8_t)value;
+    return true;
+}
+
+bool conv_string_to_int8(const char *string, int8_t *int8_ptr)
+{
+    if (string == NULL || int8_ptr == NULL)
+    {
+        return false;
+    }
+
+    char *endptr;
+    errno = 0; // Обязательно сбрасываем перед вызовом
+
+    long value = strtol(string, &endptr, 10);
+
+    // Если строка не преобразовалась в число полностью или входит в допустимый диапазон
+    if (endptr == string || *endptr != '\0' ||
+        (errno == ERANGE && (value == LONG_MAX || value == LONG_MIN)) || value > INT8_MAX ||
+        value < INT8_MIN)
+    {
+        return false;
+    }
+
+    *int8_ptr = (int8_t)value;
     return true;
 }

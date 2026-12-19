@@ -4,10 +4,29 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/// @brief Преобразование номера месяца из строки в uint8_t
-/// @param month_string Строка номера месяца
-/// @param month Номер месяца
+// Generic-макрос для функции преобразования строки в другой тип
+#define conv_string_to(string, other_type_ptr)                                                     \
+    _Generic((*(other_type_ptr)),                                                                  \
+        uint16_t: conv_string_to_uint16,                                                           \
+        uint8_t: conv_string_to_uint8,                                                             \
+        int8_t: conv_string_to_int8)(string, other_type_ptr)
+
+/// @brief Преобразование строки в число типа uint16_t
+/// @param string Строка
+/// @param uint16_ptr Число
 /// @return Результат, true - успех, false - ошибка
-bool month_string_to_uint8(char *month_string, uint8_t *month);
+bool conv_string_to_uint16(const char *string, uint16_t *uint16_ptr);
+
+/// @brief Преобразование строки в число типа uint8_t
+/// @param string Строка
+/// @param uint8_ptr Число
+/// @return Результат, true - успех, false - ошибка
+bool conv_string_to_uint8(const char *string, uint8_t *uint8_ptr);
+
+/// @brief Преобразование строки в число типа int8_t
+/// @param string Строка
+/// @param int8_ptr Число
+/// @return Результат, true - успех, false - ошибка
+bool conv_string_to_int8(const char *string, int8_t *int8_ptr);
 
 #endif

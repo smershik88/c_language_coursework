@@ -3,10 +3,12 @@
 
 #include <stddef.h>
 
-// Макрос для условной компиляции проверки параметров VA функции как у printf
+// Если компилятор GCC или CLANG
 #if defined(__GNUC__) || defined(__clang__)
+// Макрос для условной компиляции проверки параметров VA функции как у printf
 #define PRINTF_LIKE(fmt_idx, arg_idx) __attribute__((format(printf, fmt_idx, arg_idx)))
 #else
+// Пустая заглушка
 #define PRINTF_LIKE(fmt_idx, arg_idx)
 #endif
 
