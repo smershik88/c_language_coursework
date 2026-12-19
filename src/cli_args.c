@@ -69,15 +69,15 @@ bool cli_parse(int argc, char *argv[], app_config_t *cfg)
         {
         case 'f':
             // Флаг -f передан, но без параметра
-            errors_report_file(NULL, "ERROR: %s", MSG_FILENAME_NOT_SPRECIFIED);
+            errors_report_file(NULL, "ERROR: %s", CLI_MSG_FILENAME_NOT_SPRECIFIED);
             break;
         case 'm':
             // Флаг -m передан, но без параметра
-            errors_report_file(NULL, "ERROR: %s", MSG_MONTH_NOT_SPRECIFIED);
+            errors_report_file(NULL, "ERROR: %s", CLI_MSG_MONTH_NOT_SPRECIFIED);
             break;
         default:
             // Неизвестный флаг передан
-            errors_report_file(NULL, "ERROR: \"-%c\" %s", (char)invalid_opt, MSG_INVALID_FLAG);
+            errors_report_file(NULL, "ERROR: \"-%c\" %s", (char)invalid_opt, CLI_MSG_INVALID_FLAG);
             break;
         }
 
@@ -87,7 +87,7 @@ bool cli_parse(int argc, char *argv[], app_config_t *cfg)
     // Если флаг -f вообще не был передан
     if (filename == NULL)
     {
-        errors_report_file(NULL, "ERROR: %s", MSG_F_FLAG_IS_REQUIRED);
+        errors_report_file(NULL, "ERROR: %s", CLI_MSG_F_FLAG_IS_REQUIRED);
         return false;
     }
 
@@ -95,7 +95,7 @@ bool cli_parse(int argc, char *argv[], app_config_t *cfg)
     if (month_string != "default" &&
         (!conv_string_to(month_string, &month) || !validate_month(month)))
     {
-        errors_report_file(NULL, "ERROR: \"%s\" %s\n", month_string, MSG_INVALID_MONTH);
+        errors_report_file(NULL, "ERROR: \"%s\" %s\n", month_string, CLI_MSG_INVALID_MONTH);
         return false;
     }
 
@@ -110,5 +110,5 @@ bool cli_parse(int argc, char *argv[], app_config_t *cfg)
 
 void cli_print_help(void)
 {
-    (void)fputs(MSG_HELP, stdout);
+    (void)fputs(CLI_MSG_HELP, stdout);
 }

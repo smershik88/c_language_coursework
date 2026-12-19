@@ -91,7 +91,7 @@ csv_read_result_t csv_read_file(const char *path, sensor_array_t *out)
     FILE *f = fopen(path, "r");
     if (!f)
     {
-        errors_report_file(path, "cannot open for reading");
+        errors_report_file(path, "ERROR: %s", CSV_MSG_ERR_OPEN);
         return CSV_ERR_OPEN;
     }
 
@@ -101,7 +101,7 @@ csv_read_result_t csv_read_file(const char *path, sensor_array_t *out)
     char line[CSV_LINE_BUFFER_SIZE];
     size_t line_number = 0;
 
-    while (fgets(line, sizeof line, f))
+    while (fgets(line, sizeof line, f) != NULL)
     {
         ++line_number;
 
@@ -116,23 +116,28 @@ csv_read_result_t csv_read_file(const char *path, sensor_array_t *out)
         // Если парсинг CSV-строки оказался неудачен - пропускаем ее
         if (!csv_parse_line(line, &record))
         {
-            errors_report(path, line_number, "invalid CSV line, skipped");
+            errors_report(path, line_number, "ERROR: %s", CSV_MSG_ERR_INVALID_LINE);
             continue;
         }
 
         // Если добавить запись в массив не удалось - выход из функции с ошибкой
         if (!array_push(&sensor_array_tmp, &record))
         {
-            errors_report_file(path, "out of memory");
+            errors_report_file(path, "ERROR: %s", CSV_MSG_ERR_MEMORY);
             array_free(&sensor_array_tmp);
             (void)fclose(f);
             return CSV_ERR_MEMORY;
         }
     }
 
+    if (ferror(f))
+    {
+        errors_report_file(path, "ERROR: %s", CSV_MSG_ERR_IO);
+        (void)fclose(f);
+        return CSV_ERR_IO;
+    }
+
     (void)fclose(f);
-
     *out = sensor_array_tmp;
-
     return CSV_OK;
 }

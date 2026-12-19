@@ -5,6 +5,11 @@
 #include <stdbool.h>
 
 #define CSV_LINE_BUFFER_SIZE 256U
+// Сообщения
+#define CSV_MSG_ERR_IO "File reading error!"
+#define CSV_MSG_ERR_MEMORY "Memory allocation error!"
+#define CSV_MSG_ERR_OPEN "File opening error!"
+#define CSV_MSG_ERR_INVALID_LINE "Invalid data string!"
 
 /// @brief Перечисление кодов возврата чтения CSV-файла
 typedef enum
