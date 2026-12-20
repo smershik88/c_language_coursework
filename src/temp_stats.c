@@ -8,14 +8,14 @@
 void ts_compute_stats(const sensor_data_t *sensor_data,
                       monthly_stats_t months[TEMP_STATS_MONTHS_NUMBER], yearly_stats_t *year)
 {
-    int32_t month_sum[TEMP_STATS_MONTHS_NUMBER] = {0};
-    uint32_t month_records_count[TEMP_STATS_MONTHS_NUMBER] = {0};
+    int64_t month_sum[TEMP_STATS_MONTHS_NUMBER] = {0};
+    size_t month_records_count[TEMP_STATS_MONTHS_NUMBER] = {0};
     int8_t month_min[TEMP_STATS_MONTHS_NUMBER] = {0};
     int8_t month_max[TEMP_STATS_MONTHS_NUMBER] = {0};
     bool month_is_init[TEMP_STATS_MONTHS_NUMBER] = {false};
 
-    int32_t year_sum = 0;
-    uint32_t year_records_count = 0;
+    int64_t year_sum = 0;
+    size_t year_records_count = 0;
     int8_t year_min = 0;
     int8_t year_max = 0;
     bool year_is_init = false;
@@ -79,7 +79,7 @@ void ts_compute_stats(const sensor_data_t *sensor_data,
         months[m].count = month_records_count[m];
         if (month_records_count[m] > 0)
         {
-            months[m].avg = (double)month_sum[m] / month_records_count[m];
+            months[m].avg = (double)month_sum[m] / (double)month_records_count[m];
             months[m].min = month_min[m];
             months[m].max = month_max[m];
             months[m].has_data = true;
@@ -94,7 +94,7 @@ void ts_compute_stats(const sensor_data_t *sensor_data,
     year->count = year_records_count;
     if (year_records_count > 0)
     {
-        year->avg = (double)year_sum / year_records_count;
+        year->avg = (double)year_sum / (double)year_records_count;
         year->min = year_min;
         year->max = year_max;
         year->has_data = true;
@@ -137,7 +137,6 @@ void ts_print_year(const yearly_stats_t *y)
         return;
     }
 
-    printf("  Year statistics: avg = %.2lf min = %" PRId8 " max = %" PRId8 " (records: %" PRIu32
-           ")\n",
+    printf("  Year statistics: avg = %.2lf min = %" PRId8 " max = %" PRId8 " (records: %zu)\n",
            y->avg, y->min, y->max, y->count);
 }

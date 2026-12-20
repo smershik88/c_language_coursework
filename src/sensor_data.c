@@ -24,12 +24,13 @@ static bool sensor_data_grow(sensor_data_t *sensor_data)
         (sensor_data->capacity == 0) ? SENSOR_DATA_DEFAULT_CAPACITY : sensor_data->capacity * 2;
 
     // Защита от целочисленного переполнения при умножении в realloc далее
-    if (new_capacity < sensor_data->capacity || new_capacity > SIZE_MAX / sizeof(sensor_record_t))
+    if (new_capacity < sensor_data->capacity || new_capacity > SIZE_MAX / sizeof *sensor_data->data)
     {
         return false;
     }
 
-    sensor_record_t *new_data = realloc(sensor_data->data, new_capacity * sizeof(sensor_record_t));
+    sensor_record_t *new_data =
+        realloc(sensor_data->data, new_capacity * sizeof *sensor_data->data);
     if (new_data == NULL)
     {
         return false;
@@ -55,13 +56,13 @@ sensor_data_t *sensor_data_create(size_t initial_capacity)
     if (initial_capacity > 0)
     {
         // Защита от целочисленного переполнения при умножении в malloc далее
-        if (initial_capacity > SIZE_MAX / sizeof(sensor_record_t))
+        if (initial_capacity > SIZE_MAX / sizeof *sensor_data->data)
         {
             free(sensor_data);
             return NULL;
         }
 
-        sensor_data->data = malloc(initial_capacity * sizeof(sensor_record_t));
+        sensor_data->data = malloc(initial_capacity * sizeof *sensor_data->data);
         if (sensor_data->data == NULL)
         {
             free(sensor_data);

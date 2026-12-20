@@ -40,6 +40,7 @@ int main(int argc, char *argv[])
     if (sensor_data == NULL)
     {
         errors_report("ERROR: %s", MSG_ERR_DATA_CREATE);
+        return EXIT_FAILURE;
     }
 
     // Статистические данные

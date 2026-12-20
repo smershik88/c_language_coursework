@@ -15,7 +15,7 @@
 typedef struct
 {
     uint8_t month;
-    uint32_t count;
+    size_t count;
     double avg;
     int8_t min;
     int8_t max;
@@ -25,7 +25,7 @@ typedef struct
 /// @brief Структура для хранения статистики за год
 typedef struct
 {
-    uint32_t count;
+    size_t count;
     double avg;
     int8_t min;
     int8_t max;
@@ -76,7 +76,12 @@ static inline void ts_print_footer(void)
 
 static inline void ts_print_month(const monthly_stats_t *m)
 {
-    printf("  %-3" PRIu8 " | %6.2" PRIu8 " | %6.2lf | %5" PRId8 " | %5" PRId8 " | %7" PRIu32 "\n",
+    if (!m->has_data)
+    {
+        printf("  %-3" PRIu8 " | %6.2" PRIu8 " | no data\n", m->month - 1U, m->month);
+        return;
+    }
+    printf("  %-3" PRIu8 " | %6.2" PRIu8 " | %6.2lf | %5" PRId8 " | %5" PRId8 " | %7zu\n",
            m->month - 1U, m->month, m->avg, m->min, m->max, m->count);
 }
 

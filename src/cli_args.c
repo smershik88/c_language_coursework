@@ -2,18 +2,19 @@
 #include "conversions.h"
 #include "errors.h"
 #include "validate_data.h"
+#include <getopt.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 #include <unistd.h>
-
-#define CLI_DEFAULT_MONTH_STRING "default"
 
 // Сообщения
 #define CLI_MSG_F_FLAG_IS_REQUIRED "The -f flag with the file name parameter is required!"
 #define CLI_MSG_FILENAME_NOT_SPRECIFIED "The file name for the -f flag has not been specified!"
 #define CLI_MSG_MONTH_NOT_SPRECIFIED "The month number for the -m flag is not specified!"
 #define CLI_MSG_INVALID_FLAG "is not a valid flag!"
+#define CLI_MSG_UNEXPECTED_ARG "is an unexpected argument!"
 #define CLI_MSG_HELP                                                                               \
     "An application for annual temperature statistics.\n"                                          \
     "Use the following command-line parameters:\n"                                                 \
@@ -30,9 +31,11 @@ bool cli_parse(int argc, char *argv[], app_config_t *cfg)
 
     bool is_show_help = false;
     char *filename = NULL;
-    char *month_string = CLI_DEFAULT_MONTH_STRING;
+    char *month_string = NULL;
     uint8_t month = 0;
+    bool is_month_was_specified = false;
 
+    optind = 1; // Сброс индекса
     opterr = 0; // Отключение вывода ошибок getopt в stderr
 
     // Строка "hvf:m:" означает:
@@ -53,6 +56,7 @@ bool cli_parse(int argc, char *argv[], app_config_t *cfg)
             break;
         case 'm':
             // Задан флаг целевого месяца
+            is_month_was_specified = true;
             month_string = optarg; // optarg указывает на значение после -m
             break;
         case '?':
@@ -70,6 +74,14 @@ bool cli_parse(int argc, char *argv[], app_config_t *cfg)
         {
             break;
         }
+    }
+
+    // Если после разбора аргументов командной строки остались нераспознанные аргументы
+    // (позиционные)
+    if (optind < argc)
+    {
+        errors_report("ERROR: %s: %s", argv[optind], CLI_MSG_UNEXPECTED_ARG);
+        return false;
     }
 
     // Если была ошибка при разборе аргументов командной строки
@@ -103,8 +115,7 @@ bool cli_parse(int argc, char *argv[], app_config_t *cfg)
     }
 
     // Если флаг месяца был передан с параметром, но его значение некорректное
-    if (strcmp(month_string, CLI_DEFAULT_MONTH_STRING) != 0 &&
-        (!conv_string_to(month_string, &month) || !validate_month(month)))
+    if (is_month_was_specified && (!conv_string_to(month_string, &month) || !validate_month(month)))
     {
         errors_report_file_line(NULL, "ERROR: \"%s\" %s\n", month_string, CLI_MSG_INVALID_MONTH);
         return false;

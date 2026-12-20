@@ -1,4 +1,5 @@
 #include "conversions.h"
+#include <errno.h>
 #include <limits.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -30,9 +31,9 @@ bool conv_string_to_uint16(const char *string, uint16_t *uint16_ptr)
     return true;
 }
 
-bool conv_string_to_uint8(const char *string, uint8_t *uint16_ptr)
+bool conv_string_to_uint8(const char *string, uint8_t *uint8_ptr)
 {
-    if (string == NULL || uint16_ptr == NULL)
+    if (string == NULL || uint8_ptr == NULL)
     {
         return false;
     }
@@ -50,7 +51,7 @@ bool conv_string_to_uint8(const char *string, uint8_t *uint16_ptr)
         return false;
     }
 
-    *uint16_ptr = (uint8_t)value;
+    *uint8_ptr = (uint8_t)value;
     return true;
 }
 

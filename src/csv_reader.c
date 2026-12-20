@@ -41,6 +41,14 @@ bool csv_parse_line(const char *line, sensor_record_t *sensor_record_out)
         return false;
     }
 
+    size_t line_length = strlen(line);
+
+    // Если переданная строка превышает допустимую длину - ошибка
+    if (line_length >= CSV_LINE_BUFFER_SIZE)
+    {
+        return false;
+    }
+
     char year_string[CSV_YEAR_BUFFER_SIZE] = {0};
     char month_string[CSV_MONTH_BUFFER_SIZE] = {0};
     char day_string[CSV_DAY_BUFFER_SIZE] = {0};
@@ -92,6 +100,7 @@ bool csv_parse_line(const char *line, sensor_record_t *sensor_record_out)
     // Валидация значений полей
     if (!validate_year(sensor_record_tmp.year) || !validate_month(sensor_record_tmp.month) ||
         !validate_day(sensor_record_tmp.day) || !validate_hour(sensor_record_tmp.hour) ||
+        !validate_minute(sensor_record_tmp.minute) ||
         !validate_temperature(sensor_record_tmp.temperature))
     {
         return false;
