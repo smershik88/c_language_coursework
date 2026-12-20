@@ -4,19 +4,12 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-// Ограничения величин
-#define YEAR_MIN 1900U
-#define YEAR_MAX 2100U
-#define MONTH_MIN 1U
-#define MONTH_MAX 12U
-#define DAY_MIN 1U
-#define DAY_MAX 31U
-#define HOUR_MIN 0U
-#define HOUR_MAX 23U
-#define MINUTE_MIN 0U
-#define MINUTE_MAX 59U
-#define TEMP_MIN (-99)
-#define TEMP_MAX 99
+/// @brief Проверяет находится ли значение в диапазоне [from; to]
+/// @param value Знчение
+/// @param from Начало диапазона
+/// @param to Конец диапазона
+/// @return Результат, true - успех, false - ошибка
+static inline bool is_in_range(int32_t value, int32_t from, int32_t to);
 
 /// @brief Валидация значения года
 /// @param y Год
@@ -47,5 +40,10 @@ bool validate_minute(uint8_t m);
 /// @param t Температура
 /// @return Результат, true - успех, false - ошибка
 bool validate_temperature(int8_t t);
+
+static inline bool is_in_range(int32_t value, int32_t from, int32_t to)
+{
+    return value >= from && value <= to;
+}
 
 #endif

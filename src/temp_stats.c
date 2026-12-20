@@ -1,16 +1,18 @@
 #include "temp_stats.h"
 #include <inttypes.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 
-void ts_compute_stats(const sensor_array_t *arr, monthly_stats_t months[12], yearly_stats_t *year)
+void ts_compute_stats(const sensor_data_t *sensor_data,
+                      monthly_stats_t months[TEMP_STATS_MONTHS_NUMBER], yearly_stats_t *year)
 {
-    int32_t month_sum[12] = {0};
-    uint32_t month_records_count[12] = {0};
-    int8_t month_min[12] = {0};
-    int8_t month_max[12] = {0};
-    bool month_is_init[12] = {false};
+    int32_t month_sum[TEMP_STATS_MONTHS_NUMBER] = {0};
+    uint32_t month_records_count[TEMP_STATS_MONTHS_NUMBER] = {0};
+    int8_t month_min[TEMP_STATS_MONTHS_NUMBER] = {0};
+    int8_t month_max[TEMP_STATS_MONTHS_NUMBER] = {0};
+    bool month_is_init[TEMP_STATS_MONTHS_NUMBER] = {false};
 
     int32_t year_sum = 0;
     uint32_t year_records_count = 0;
@@ -19,12 +21,12 @@ void ts_compute_stats(const sensor_array_t *arr, monthly_stats_t months[12], yea
     bool year_is_init = false;
 
     // Проход по всем записям в массиве данных
-    for (size_t i = 0; i < arr->size; ++i)
+    for (size_t i = 0; i < sensor_data_size(sensor_data); ++i)
     {
-        const sensor_record_t *record = &arr->data[i];
+        const sensor_record_t *record = sensor_data_get(sensor_data, i);
         uint8_t month_index = record->month - 1;
 
-        if (month_index > 11)
+        if (month_index > TEMP_STATS_MONTHS_NUMBER - 1U)
         {
             continue;
         }
@@ -50,7 +52,8 @@ void ts_compute_stats(const sensor_array_t *arr, monthly_stats_t months[12], yea
         }
 
         year_sum += record->temperature;
-        year_records_count++;
+        ++year_records_count;
+
         if (!year_is_init)
         {
             year_min = year_max = record->temperature;
@@ -70,7 +73,7 @@ void ts_compute_stats(const sensor_array_t *arr, monthly_stats_t months[12], yea
     }
 
     // Для каждого месяца
-    for (uint8_t m = 0; m < 12; ++m)
+    for (uint8_t m = 0; m < TEMP_STATS_MONTHS_NUMBER; ++m)
     {
         months[m].month = m + 1U;
         months[m].count = month_records_count[m];
@@ -102,17 +105,28 @@ void ts_compute_stats(const sensor_array_t *arr, monthly_stats_t months[12], yea
     }
 }
 
-void ts_print_month(const monthly_stats_t *m)
+void ts_print_one_month(const monthly_stats_t *m)
 {
     if (!m->has_data)
     {
         printf("Month %2" PRIu8 ": no data\n", m->month);
         return;
     }
+    ts_print_header();
+    ts_print_month(m);
+    ts_print_footer();
+}
 
-    printf("Month %2" PRIu8 ":\tavg = %6.2lf  min = %3" PRId8 "  max = %3" PRId8
-           "  (records: %" PRIu32 ")\n",
-           m->month, m->avg, m->min, m->max, m->count);
+void ts_print_all_months(const monthly_stats_t *m_array, size_t size)
+{
+    ts_print_header();
+
+    for (size_t i = 0; i < size; ++i)
+    {
+        ts_print_month(&m_array[i]);
+    }
+
+    ts_print_footer();
 }
 
 void ts_print_year(const yearly_stats_t *y)
@@ -123,6 +137,7 @@ void ts_print_year(const yearly_stats_t *y)
         return;
     }
 
-    printf("Year:\t\tavg = %6.2lf  min = %3" PRId8 "  max = %3" PRId8 "  (records: %" PRIu32 ")\n",
+    printf("  Year statistics: avg = %.2lf min = %" PRId8 " max = %" PRId8 " (records: %" PRIu32
+           ")\n",
            y->avg, y->min, y->max, y->count);
 }

@@ -7,6 +7,21 @@
 #include <stdio.h>
 #include <unistd.h>
 
+#define CLI_DEFAULT_MONTH_STRING "default"
+
+// Сообщения
+#define CLI_MSG_F_FLAG_IS_REQUIRED "The -f flag with the file name parameter is required!"
+#define CLI_MSG_FILENAME_NOT_SPRECIFIED "The file name for the -f flag has not been specified!"
+#define CLI_MSG_MONTH_NOT_SPRECIFIED "The month number for the -m flag is not specified!"
+#define CLI_MSG_INVALID_FLAG "is not a valid flag!"
+#define CLI_MSG_HELP                                                                               \
+    "An application for annual temperature statistics.\n"                                          \
+    "Use the following command-line parameters:\n"                                                 \
+    "\t-h for help\n"                                                                              \
+    "\t-f target filename\n"                                                                       \
+    "\t-m [1-12] statistics for month\n"
+#define CLI_MSG_INVALID_MONTH "is not a valid month number!"
+
 bool cli_parse(int argc, char *argv[], app_config_t *cfg)
 {
     int opt = 0;
@@ -14,29 +29,23 @@ bool cli_parse(int argc, char *argv[], app_config_t *cfg)
     int invalid_opt = 0;
 
     bool is_show_help = false;
-    bool is_verbose = false;
     char *filename = NULL;
-    char *month_string = "default";
+    char *month_string = CLI_DEFAULT_MONTH_STRING;
     uint8_t month = 0;
 
     opterr = 0; // Отключение вывода ошибок getopt в stderr
 
     // Строка "hvf:m:" означает:
     // 'h' — простой флаг без аргумента
-    // 'v' — простой флаг без аргумента
     // 'f:' — флаг с обязательным аргументом (одно двоеточие)
     // 'm:' — флаг с обязательным аргументом (одно двоеточие)
-    while ((opt = getopt(argc, argv, "hvf:m:")) != -1)
+    while ((opt = getopt(argc, argv, "hf:m:")) != -1)
     {
         switch (opt)
         {
         case 'h':
             // Показать помощь
             is_show_help = true;
-            break;
-        case 'v':
-            // Включен режим "verbose"
-            is_verbose = true;
             break;
         case 'f':
             // Задан флаг целевого файла
@@ -63,21 +72,23 @@ bool cli_parse(int argc, char *argv[], app_config_t *cfg)
         }
     }
 
+    // Если была ошибка при разборе аргументов командной строки
     if (is_opt_error)
     {
         switch (invalid_opt)
         {
         case 'f':
             // Флаг -f передан, но без параметра
-            errors_report_file(NULL, "ERROR: %s", CLI_MSG_FILENAME_NOT_SPRECIFIED);
+            errors_report_file_line(NULL, "ERROR: %s", CLI_MSG_FILENAME_NOT_SPRECIFIED);
             break;
         case 'm':
             // Флаг -m передан, но без параметра
-            errors_report_file(NULL, "ERROR: %s", CLI_MSG_MONTH_NOT_SPRECIFIED);
+            errors_report_file_line(NULL, "ERROR: %s", CLI_MSG_MONTH_NOT_SPRECIFIED);
             break;
         default:
             // Неизвестный флаг передан
-            errors_report_file(NULL, "ERROR: \"-%c\" %s", (char)invalid_opt, CLI_MSG_INVALID_FLAG);
+            errors_report_file_line(NULL, "ERROR: \"-%c\" %s", (char)invalid_opt,
+                                    CLI_MSG_INVALID_FLAG);
             break;
         }
 
@@ -85,24 +96,23 @@ bool cli_parse(int argc, char *argv[], app_config_t *cfg)
     }
 
     // Если флаг -f вообще не был передан
-    if (filename == NULL)
+    if (!is_show_help && filename == NULL)
     {
-        errors_report_file(NULL, "ERROR: %s", CLI_MSG_F_FLAG_IS_REQUIRED);
+        errors_report_file_line(NULL, "ERROR: %s", CLI_MSG_F_FLAG_IS_REQUIRED);
         return false;
     }
 
     // Если флаг месяца был передан с параметром, но его значение некорректное
-    if (month_string != "default" &&
+    if (strcmp(month_string, CLI_DEFAULT_MONTH_STRING) != 0 &&
         (!conv_string_to(month_string, &month) || !validate_month(month)))
     {
-        errors_report_file(NULL, "ERROR: \"%s\" %s\n", month_string, CLI_MSG_INVALID_MONTH);
+        errors_report_file_line(NULL, "ERROR: \"%s\" %s\n", month_string, CLI_MSG_INVALID_MONTH);
         return false;
     }
 
     // Все ок, заполняем поля структуры конфигурации
     cfg->filename = filename;
     cfg->month_filter = month;
-    cfg->verbose = is_verbose;
     cfg->show_help = is_show_help;
 
     return true;

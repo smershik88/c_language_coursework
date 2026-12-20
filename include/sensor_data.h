@@ -13,28 +13,43 @@ typedef struct
     int8_t temperature;
 } sensor_record_t;
 
-/// @brief Структура - динамический массив записей с датчика
-typedef struct
-{
-    sensor_record_t *data;
-    size_t size;     /* сколько записей уже добавлено */
-    size_t capacity; /* сколько поместится до реаллокации */
-} sensor_array_t;
+/// @brief Структура-динамический массив записей с датчика, неполное объявление, его реализация
+/// скрыта в .c файле, работа со структурой только по указателю и через интерфейс функций
+typedef struct sensor_data_t sensor_data_t;
 
-/// @brief Инициализации динамического массива sensor_array_t
-/// @param arr Массив
-/// @param initial_capacity Размер массива
+/// @brief Создание динамического массива данных
+/// @param initial_capacity Начальная вместимость
+/// @return Результат, указатель на созданный массив данных, в случае ошибки - NULL
+sensor_data_t *sensor_data_create(size_t initial_capacity);
+
+/// @brief Уничтожение динамического массива данных
+/// @param sensor_data Массив
+void sensor_data_destroy(sensor_data_t *sensor_data);
+
+/// @brief Добавление записи в конец (при необходимости расширяет массив)
+/// @param sensor_data Массив
+/// @param sensor_record Одна запись
 /// @return Результат, true - успех, false - ошибка
-bool array_init(sensor_array_t *arr, size_t initial_capacity);
+bool sensor_data_push(sensor_data_t *sensor_data, sensor_record_t sensor_record);
 
-/// @brief Добавление записи в динамический массив
-/// @param arr Массив
-/// @param rec Запись
-/// @return Результат, true - успех, false - ошибка
-bool array_push(sensor_array_t *arr, const sensor_record_t *rec);
+/// @brief Получение количества элементов
+/// @param sensor_data Массив
+/// @return Размер массива
+size_t sensor_data_size(const sensor_data_t *sensor_data);
 
-/// @brief Освобождение памяти динамичекого массива
-/// @param arr Массив
-void array_free(sensor_array_t *arr);
+/// @brief Получение текущей вместимости
+/// @param sensor_data Массив
+/// @return Вместимость массива
+size_t sensor_data_capacity(const sensor_data_t *sensor_data);
+
+/// @brief Доступ к элементу по индексу (только для чтения)
+/// @param sensor_data Массив
+/// @param index Индекс элемента
+/// @return Одна запись, только для чтения
+const sensor_record_t *sensor_data_get(const sensor_data_t *sensor_data, size_t index);
+
+/// @brief Очистка массива (обнуляет размер, но сохраняет выделенную память)
+/// @param sensor_data
+void sensor_data_clear(sensor_data_t *sensor_data);
 
 #endif

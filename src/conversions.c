@@ -1,7 +1,10 @@
 #include "conversions.h"
+#include <limits.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
+
+#define CONV_DEC_RADIX 10
 
 bool conv_string_to_uint16(const char *string, uint16_t *uint16_ptr)
 {
@@ -13,7 +16,7 @@ bool conv_string_to_uint16(const char *string, uint16_t *uint16_ptr)
     char *endptr;
     errno = 0; // Обязательно сбрасываем перед вызовом
 
-    long value = strtol(string, &endptr, 10);
+    long value = strtol(string, &endptr, CONV_DEC_RADIX);
 
     // Если строка не преобразовалась в число полностью или входит в допустимый диапазон
     if (endptr == string || *endptr != '\0' ||
@@ -37,7 +40,7 @@ bool conv_string_to_uint8(const char *string, uint8_t *uint16_ptr)
     char *endptr;
     errno = 0; // Обязательно сбрасываем перед вызовом
 
-    long value = strtol(string, &endptr, 10);
+    long value = strtol(string, &endptr, CONV_DEC_RADIX);
 
     // Если строка не преобразовалась в число полностью или входит в допустимый диапазон
     if (endptr == string || *endptr != '\0' ||
@@ -61,7 +64,7 @@ bool conv_string_to_int8(const char *string, int8_t *int8_ptr)
     char *endptr;
     errno = 0; // Обязательно сбрасываем перед вызовом
 
-    long value = strtol(string, &endptr, 10);
+    long value = strtol(string, &endptr, CONV_DEC_RADIX);
 
     // Если строка не преобразовалась в число полностью или входит в допустимый диапазон
     if (endptr == string || *endptr != '\0' ||
