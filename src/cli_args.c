@@ -76,14 +76,6 @@ bool cli_parse(int argc, char *argv[], app_config_t *cfg)
         }
     }
 
-    // Если после разбора аргументов командной строки остались нераспознанные аргументы
-    // (позиционные)
-    if (optind < argc)
-    {
-        errors_report("ERROR: %s: %s", argv[optind], CLI_MSG_UNEXPECTED_ARG);
-        return false;
-    }
-
     // Если была ошибка при разборе аргументов командной строки
     if (is_opt_error)
     {
@@ -104,6 +96,14 @@ bool cli_parse(int argc, char *argv[], app_config_t *cfg)
             break;
         }
 
+        return false;
+    }
+
+    // Если после разбора аргументов командной строки остались нераспознанные аргументы
+    // (позиционные)
+    if (optind < argc)
+    {
+        errors_report("ERROR: %s: %s", argv[optind], CLI_MSG_UNEXPECTED_ARG);
         return false;
     }
 

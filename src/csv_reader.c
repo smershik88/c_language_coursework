@@ -98,9 +98,8 @@ bool csv_parse_line(const char *line, sensor_record_t *sensor_record_out)
     }
 
     // Валидация значений полей
-    if (!validate_year(sensor_record_tmp.year) || !validate_month(sensor_record_tmp.month) ||
-        !validate_day(sensor_record_tmp.day) || !validate_hour(sensor_record_tmp.hour) ||
-        !validate_minute(sensor_record_tmp.minute) ||
+    if (!validate_date(sensor_record_tmp.year, sensor_record_tmp.month, sensor_record_tmp.day) ||
+        !validate_hour(sensor_record_tmp.hour) || !validate_minute(sensor_record_tmp.minute) ||
         !validate_temperature(sensor_record_tmp.temperature))
     {
         return false;

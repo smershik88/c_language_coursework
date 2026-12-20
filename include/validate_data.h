@@ -21,10 +21,12 @@ bool validate_year(uint16_t y);
 /// @return Результат, true - успех, false - ошибка
 bool validate_month(uint8_t m);
 
-/// @brief Валидация значения дня
-/// @param d День
+/// @brief Валидация значения даты
+/// @param year Год
+/// @param month Месяц
+/// @param day День
 /// @return Результат, true - успех, false - ошибка
-bool validate_day(uint8_t d);
+bool validate_date(uint16_t year, uint8_t month, uint8_t day);
 
 /// @brief Валидация значения часа
 /// @param h Час
