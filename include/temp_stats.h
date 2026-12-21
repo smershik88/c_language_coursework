@@ -2,6 +2,7 @@
 #define TEMP_STATS_H
 
 #include "sensor_data.h"
+
 #include <inttypes.h>
 #include <stdbool.h>
 #include <stddef.h>

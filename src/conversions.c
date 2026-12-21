@@ -1,80 +1,95 @@
 #include "conversions.h"
+
 #include <errno.h>
-#include <limits.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
 
 #define CONV_DEC_RADIX 10
 
-bool conv_string_to_uint16(const char *string, uint16_t *uint16_ptr)
+bool conv_string_to_long(const char *string, long *long_ptr)
 {
-    if (string == NULL || uint16_ptr == NULL)
+    if (string == NULL || long_ptr == NULL)
     {
         return false;
     }
 
-    char *endptr;
-    errno = 0; // Обязательно сбрасываем перед вызовом
+    char *endptr = NULL;
+
+    errno = 0;
 
     long value = strtol(string, &endptr, CONV_DEC_RADIX);
 
-    // Если строка не преобразовалась в число полностью или входит в допустимый диапазон
-    if (endptr == string || *endptr != '\0' ||
-        (errno == ERANGE && (value == LONG_MAX || value == LONG_MIN)) || value > UINT16_MAX ||
-        value < 0)
+    // Проверяем, удалось ли преобразование всей строки
+    if (endptr == string || *endptr != '\0')
+    {
+        return false;
+    }
+
+    // Проверяем переполнение при преобразовании в long
+    if (errno == ERANGE)
+    {
+        return false;
+    }
+
+    *long_ptr = value;
+
+    return true;
+}
+
+bool conv_string_to_uint16(const char *string, uint16_t *uint16_ptr)
+{
+    if (uint16_ptr == NULL)
+    {
+        return false;
+    }
+
+    long value;
+
+    if (!conv_string_to_long(string, &value) || value < 0 || value > UINT16_MAX)
     {
         return false;
     }
 
     *uint16_ptr = (uint16_t)value;
+
     return true;
 }
 
 bool conv_string_to_uint8(const char *string, uint8_t *uint8_ptr)
 {
-    if (string == NULL || uint8_ptr == NULL)
+    if (uint8_ptr == NULL)
     {
         return false;
     }
 
-    char *endptr;
-    errno = 0; // Обязательно сбрасываем перед вызовом
+    long value;
 
-    long value = strtol(string, &endptr, CONV_DEC_RADIX);
-
-    // Если строка не преобразовалась в число полностью или входит в допустимый диапазон
-    if (endptr == string || *endptr != '\0' ||
-        (errno == ERANGE && (value == LONG_MAX || value == LONG_MIN)) || value > UINT8_MAX ||
-        value < 0)
+    if (!conv_string_to_long(string, &value) || value < 0 || value > UINT8_MAX)
     {
         return false;
     }
 
     *uint8_ptr = (uint8_t)value;
+
     return true;
 }
 
 bool conv_string_to_int8(const char *string, int8_t *int8_ptr)
 {
-    if (string == NULL || int8_ptr == NULL)
+    if (int8_ptr == NULL)
     {
         return false;
     }
 
-    char *endptr;
-    errno = 0; // Обязательно сбрасываем перед вызовом
+    long value;
 
-    long value = strtol(string, &endptr, CONV_DEC_RADIX);
-
-    // Если строка не преобразовалась в число полностью или входит в допустимый диапазон
-    if (endptr == string || *endptr != '\0' ||
-        (errno == ERANGE && (value == LONG_MAX || value == LONG_MIN)) || value > INT8_MAX ||
-        value < INT8_MIN)
+    if (!conv_string_to_long(string, &value) || value < INT8_MIN || value > INT8_MAX)
     {
         return false;
     }
 
     *int8_ptr = (int8_t)value;
+
     return true;
 }

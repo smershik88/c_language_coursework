@@ -2,6 +2,7 @@
 #include "conversions.h"
 #include "errors.h"
 #include "validate_data.h"
+
 #include <getopt.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -19,17 +20,24 @@
     "An application for annual temperature statistics.\n"                                          \
     "Use the following command-line parameters:\n"                                                 \
     "\t-h for help\n"                                                                              \
+    "\t-v for verbose details about invalid data\n"                                                \
     "\t-f target filename\n"                                                                       \
     "\t-m [1-12] statistics for month\n"
 #define CLI_MSG_INVALID_MONTH "is not a valid month number!"
 
 bool cli_parse(int argc, char *argv[], app_config_t *cfg)
 {
+    if (cfg == NULL)
+    {
+        return false;
+    }
+
     int opt = 0;
     bool is_opt_error = false;
     int invalid_opt = 0;
 
     bool is_show_help = false;
+    bool is_verbose = false;
     char *filename = NULL;
     char *month_string = NULL;
     uint8_t month = 0;
@@ -40,15 +48,20 @@ bool cli_parse(int argc, char *argv[], app_config_t *cfg)
 
     // Строка "hvf:m:" означает:
     // 'h' — простой флаг без аргумента
+    // 'v' — простой флаг без аргумента
     // 'f:' — флаг с обязательным аргументом (одно двоеточие)
     // 'm:' — флаг с обязательным аргументом (одно двоеточие)
-    while ((opt = getopt(argc, argv, "hf:m:")) != -1)
+    while ((opt = getopt(argc, argv, "hvf:m:")) != -1)
     {
         switch (opt)
         {
         case 'h':
             // Показать помощь
             is_show_help = true;
+            break;
+        case 'v':
+            // Показывать подробную информацию о невалидных данных (verbose)
+            is_verbose = true;
             break;
         case 'f':
             // Задан флаг целевого файла
@@ -125,6 +138,7 @@ bool cli_parse(int argc, char *argv[], app_config_t *cfg)
     cfg->filename = filename;
     cfg->month_filter = month;
     cfg->show_help = is_show_help;
+    cfg->verbose = is_verbose;
 
     return true;
 }

@@ -3,6 +3,7 @@
 #include "errors.h"
 #include "sensor_data.h"
 #include "temp_stats.h"
+
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -15,7 +16,8 @@
 
 int main(int argc, char *argv[])
 {
-    app_config_t cfg = {.filename = NULL, .month_filter = 0, .show_help = false};
+    app_config_t cfg = {.filename = NULL, .month_filter = 0, .show_help = false, .verbose = false};
+    csv_parse_stats_t csv_stats = {0};
     sensor_data_t *sensor_data = NULL;
     const size_t data_initial_capacity = 64U;
 
@@ -48,13 +50,17 @@ int main(int argc, char *argv[])
     yearly_stats_t year = {0};
 
     // Если чтение CSV-файла завершилось с ошибкой
-    if (csv_read_file(cfg.filename, sensor_data) != CSV_OK)
+    if (csv_read_file(cfg.filename, sensor_data, cfg.verbose, &csv_stats) != CSV_OK)
     {
         errors_report(MSG_ERR_CSV_READ);
         sensor_data_destroy(sensor_data);
         return EXIT_FAILURE;
     }
 
+    // Вывод статистики разбора CSV-файла
+    csv_print_parse_stats(&csv_stats);
+
+    // Расчет статистики по месяцам и году
     ts_compute_stats(sensor_data, months, &year);
 
     // Если не установлен флаг фильтра по месяцу

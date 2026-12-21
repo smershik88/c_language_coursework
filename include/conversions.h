@@ -11,6 +11,12 @@
         uint8_t: conv_string_to_uint8,                                                             \
         int8_t: conv_string_to_int8)(string, other_type_ptr)
 
+/// @brief Преобразование строки в число типа long
+/// @param string Строка
+/// @param long_ptr Число
+/// @return Результат, true - успех, false - ошибка
+bool conv_string_to_long(const char *string, long *long_ptr);
+
 /// @brief Преобразование строки в число типа uint16_t
 /// @param string Строка
 /// @param uint16_ptr Число

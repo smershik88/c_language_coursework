@@ -1,4 +1,5 @@
 #include "validate_data.h"
+
 #include <stdbool.h>
 #include <stdint.h>
 

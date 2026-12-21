@@ -3,6 +3,7 @@
 #include "errors.h"
 #include "sensor_data.h"
 #include "validate_data.h"
+
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -34,6 +35,75 @@
 #define CSV_MSG_ERR_OPEN "File opening error!"
 #define CSV_MSG_ERR_INVALID_LINE "Invalid data string!"
 
+/// @brief Результаты чтения одной физической строки CSV-файла
+typedef enum
+{
+    CSV_LINE_READ_ERROR = -2,    // Ошибка чтения файла
+    CSV_LINE_READ_TOO_LONG = -1, // Строка превышает размер буфера
+    CSV_LINE_READ_EOF = 0,       // Конец файла
+    CSV_LINE_READ_OK = 1         // Строка прочитана
+} csv_line_read_result_t;
+
+/// @brief Читает одну физическую строку из файла
+/// @param file Файловый поток
+/// @param buffer Буфер для строки
+/// @param buffer_size Размер буфера
+/// @return Результат чтения
+static csv_line_read_result_t csv_read_physical_line(FILE *file, char *buffer, size_t buffer_size)
+{
+    if (file == NULL || buffer == NULL || buffer_size < 2U)
+    {
+        return CSV_LINE_READ_ERROR;
+    }
+
+    size_t length = 0;
+    bool too_long = false;
+    bool got_character = false;
+
+    int ch;
+
+    while ((ch = fgetc(file)) != EOF)
+    {
+        // Символ прочитан, значит не конец файла
+        got_character = true;
+
+        // Если символ это перенос строки - конец физической строки
+        if (ch == '\n')
+        {
+            break;
+        }
+
+        // Если в буфере достаточно место для символа - сохраняем его
+        if (length < buffer_size - 1U)
+        {
+            buffer[length] = (char)ch;
+            ++length;
+        }
+        else
+        {
+            // Буфер заполнен. Дальнейшее чтение строки без сохранения символов в буфер
+            too_long = true;
+        }
+    }
+
+    // Если произошла ошибка чтения файла - возвращаем ошибку
+    if (ferror(file))
+    {
+        return CSV_LINE_READ_ERROR;
+    }
+
+    // Если прочитанного символа нет - значит результат getc был равен EOF, это конец файла
+    if (!got_character)
+    {
+        return CSV_LINE_READ_EOF;
+    }
+
+    // Завершение сохраненной части строки
+    buffer[length] = '\0';
+
+    return too_long ? CSV_LINE_READ_TOO_LONG : CSV_LINE_READ_OK;
+}
+
 bool csv_parse_line(const char *line, sensor_record_t *sensor_record_out)
 {
     if (line == NULL || sensor_record_out == NULL)
@@ -59,14 +129,26 @@ bool csv_parse_line(const char *line, sensor_record_t *sensor_record_out)
     sensor_record_t sensor_record_tmp = {0};
 
     memcpy(tmp_line_buffer, line, strlen(line) + 1U);
-    size_t newline_char_index = strcspn(tmp_line_buffer, "\r\n");
 
-    if (newline_char_index < CSV_LINE_BUFFER_SIZE - 2U)
+    // Определяем фактическую длину строки в буфере после копирования
+    size_t tmp_line_length = strlen(tmp_line_buffer);
+
+    // Идем с конца строки и удаляем символы окончания строки
+    while (tmp_line_length > 0U && (tmp_line_buffer[tmp_line_length - 1U] == '\r' ||
+                                    tmp_line_buffer[tmp_line_length - 1U] == '\n'))
     {
-        tmp_line_buffer[newline_char_index] = '\0';
+        tmp_line_buffer[--tmp_line_length] = '\0';
     }
 
-    size_t tmp_line_length = strlen(tmp_line_buffer);
+    // Если внутри строки остались символы перевода строки,
+    // значит строка содержит некорректные данные
+    if (strpbrk(tmp_line_buffer, "\r\n") != NULL)
+    {
+        return false;
+    }
+
+    // Определяем фактическую длину строки после удаления символов окончания строки
+    tmp_line_length = strlen(tmp_line_buffer);
 
     int consumed = 0;
     int parsed = sscanf(
@@ -110,12 +192,16 @@ bool csv_parse_line(const char *line, sensor_record_t *sensor_record_out)
     return true;
 }
 
-csv_read_result_t csv_read_file(const char *path, sensor_data_t *sensor_data_out)
+csv_read_result_t csv_read_file(const char *path, sensor_data_t *sensor_data_out, bool verbose,
+                                csv_parse_stats_t *stats_out)
 {
-    if (path == NULL || sensor_data_out == NULL)
+    if (path == NULL || sensor_data_out == NULL || stats_out == NULL)
     {
         return CSV_ERR_OTHER;
     }
+
+    // Обнуление статистики разбора CSV-файла
+    *stats_out = (csv_parse_stats_t){0};
 
     const char *header_prefix = "YEAR;";
     const size_t header_prefix_length = strlen(header_prefix);
@@ -136,27 +222,63 @@ csv_read_result_t csv_read_file(const char *path, sensor_data_t *sensor_data_out
     char line[CSV_LINE_BUFFER_SIZE];
     size_t line_number = 0;
 
-    // Читаем все строки из файла
-    while (fgets(line, sizeof line, f) != NULL)
+    while (true)
     {
+        // Чтение одной физической строки из файла
+        csv_line_read_result_t read_result = csv_read_physical_line(f, line, sizeof line);
+
+        // Если конец файла
+        if (read_result == CSV_LINE_READ_EOF)
+        {
+            break;
+        }
+
+        // Если ошибка чтения файла
+        if (read_result == CSV_LINE_READ_ERROR)
+        {
+            errors_report_file_line(path, "ERROR: %s", CSV_MSG_ERR_IO);
+            sensor_data_clear(sensor_data_out);
+            (void)fclose(f);
+            return CSV_ERR_IO;
+        }
+
         ++line_number;
 
-        // Если заголовок: первая строка, начинается с "YEAR;" — пропустить
+        // Если на первой строке находится заголовок — пропускаем его
         if (line_number == 1 && strncmp(line, header_prefix, header_prefix_length) == 0)
         {
             continue;
         }
 
-        sensor_record_t record = {0};
-
-        // Если парсинг CSV-строки оказался неудачен - пропускаем ее
-        if (!csv_parse_line(line, &record))
+        // Если физическая строка слишком длинная — считаем её одной ошибочной записью
+        if (read_result == CSV_LINE_READ_TOO_LONG)
         {
-            errors_report_file(path, line_number, "ERROR: %s", CSV_MSG_ERR_INVALID_LINE);
+            ++stats_out->invalid_records;
+
+            if (verbose)
+            {
+                errors_report_file(path, line_number, "ERROR: %s", CSV_MSG_ERR_INVALID_LINE);
+            }
+
             continue;
         }
 
-        // Если добавить запись в массив не удалось - выход из функции с ошибкой
+        sensor_record_t record = {0};
+
+        // Если парсинг CSV-строки оказался неудачен — пропускаем ее
+        if (!csv_parse_line(line, &record))
+        {
+            ++stats_out->invalid_records;
+
+            if (verbose)
+            {
+                errors_report_file(path, line_number, "ERROR: %s", CSV_MSG_ERR_INVALID_LINE);
+            }
+
+            continue;
+        }
+
+        // Добавляем корректную запись в массив
         if (!sensor_data_push(sensor_data_out, record))
         {
             errors_report("ERROR: %s", CSV_MSG_ERR_DATA_PUSH);
@@ -164,16 +286,29 @@ csv_read_result_t csv_read_file(const char *path, sensor_data_t *sensor_data_out
             (void)fclose(f);
             return CSV_ERR_DATA_PUSH;
         }
+
+        ++stats_out->valid_records;
     }
 
-    // Если в потоке была ошибка
-    if (ferror(f))
+    // Если включен режим verbose и есть невалидные записи, выводим пустую строку для разделения
+    if (verbose && stats_out->invalid_records != 0)
     {
-        errors_report_file_line(path, "ERROR: %s", CSV_MSG_ERR_IO);
-        (void)fclose(f);
-        return CSV_ERR_IO;
+        (void)fputs("\n", stderr);
     }
 
     (void)fclose(f);
     return CSV_OK;
+}
+
+/// @brief Вывод статистики разбора CSV-файла
+void csv_print_parse_stats(const csv_parse_stats_t *stats)
+{
+    if (stats == NULL)
+    {
+        return;
+    }
+
+    printf("CSV parsing statistics:\n");
+    printf("  Valid records: %zu\n", stats->valid_records);
+    printf("  Invalid records: %zu\n\n", stats->invalid_records);
 }

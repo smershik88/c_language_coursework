@@ -18,3 +18,4 @@ AlignAfterOpenBracket: Align
 AlignOperands: Align
 PointerAlignment: Right
 DerivePointerAlignment: false
+InsertNewlineAtEOF: true

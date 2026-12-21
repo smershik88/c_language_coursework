@@ -10,6 +10,7 @@ typedef struct
     const char *filename; /* значение -f; NULL если не задан */
     uint8_t month_filter; /* 0 = нет фильтра, 1..12 = конкретный месяц */
     bool show_help;       /* -h */
+    bool verbose;         /* -v */
 } app_config_t;
 
 /// @brief Парсинг аргументов командной строки, принимает argc, argv из main
