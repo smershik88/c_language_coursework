@@ -49,8 +49,8 @@ bool cli_parse(int argc, char *argv[], app_config_t *cfg)
     // Строка "hvf:m:" означает:
     // 'h' — простой флаг без аргумента
     // 'v' — простой флаг без аргумента
-    // 'f:' — флаг с обязательным аргументом (одно двоеточие)
-    // 'm:' — флаг с обязательным аргументом (одно двоеточие)
+    // 'f:' — ключ с обязательным аргументом (одно двоеточие)
+    // 'm:' — ключ с обязательным аргументом (одно двоеточие)
     while ((opt = getopt(argc, argv, "hvf:m:")) != -1)
     {
         switch (opt)
@@ -64,16 +64,16 @@ bool cli_parse(int argc, char *argv[], app_config_t *cfg)
             is_verbose = true;
             break;
         case 'f':
-            // Задан флаг целевого файла
+            // Задан ключ целевого файла
             filename = optarg; // optarg указывает на значение после -f
             break;
         case 'm':
-            // Задан флаг целевого месяца
+            // Задан ключ целевого месяца
             is_month_was_specified = true;
             month_string = optarg; // optarg указывает на значение после -m
             break;
         case '?':
-            // Срабатывает при неизвестном флаге или отсутствии обязательного аргумента
+            // Срабатывает при неизвестном ключе или отсутствии обязательного аргумента
             invalid_opt = optopt;
             is_opt_error = true;
             break;
@@ -81,7 +81,7 @@ bool cli_parse(int argc, char *argv[], app_config_t *cfg)
             break;
         }
 
-        // Если получили неизвестный флаг или нет обязательного параметра у переданного флага, то
+        // Если получили неизвестную опцию или нет обязательного параметра у переданного ключа, то
         // дальше параметры не разбираем, выводим ошибку
         if (is_opt_error)
         {
@@ -95,15 +95,15 @@ bool cli_parse(int argc, char *argv[], app_config_t *cfg)
         switch (invalid_opt)
         {
         case 'f':
-            // Флаг -f передан, но без параметра
+            // Ключ -f передан, но без параметра
             errors_report_file_line(NULL, "ERROR: %s", CLI_MSG_FILENAME_NOT_SPRECIFIED);
             break;
         case 'm':
-            // Флаг -m передан, но без параметра
+            // Ключ -m передан, но без параметра
             errors_report_file_line(NULL, "ERROR: %s", CLI_MSG_MONTH_NOT_SPRECIFIED);
             break;
         default:
-            // Неизвестный флаг передан
+            // Неизвестная опция передана
             errors_report_file_line(NULL, "ERROR: \"-%c\" %s", (char)invalid_opt,
                                     CLI_MSG_INVALID_FLAG);
             break;
@@ -112,7 +112,7 @@ bool cli_parse(int argc, char *argv[], app_config_t *cfg)
         return false;
     }
 
-    // Если после разбора аргументов командной строки остались нераспознанные аргументы
+    // Если после разбора аргументов командной строки остались нераспознанные опции
     // (позиционные)
     if (optind < argc)
     {
@@ -120,14 +120,14 @@ bool cli_parse(int argc, char *argv[], app_config_t *cfg)
         return false;
     }
 
-    // Если флаг -f вообще не был передан
+    // Если ключ -f вообще не был передан
     if (!is_show_help && filename == NULL)
     {
         errors_report_file_line(NULL, "ERROR: %s", CLI_MSG_F_FLAG_IS_REQUIRED);
         return false;
     }
 
-    // Если флаг месяца был передан с параметром, но его значение некорректное
+    // Если ключ месяца был передан с параметром, но его значение некорректное
     if (is_month_was_specified && (!conv_string_to(month_string, &month) || !validate_month(month)))
     {
         errors_report_file_line(NULL, "ERROR: \"%s\" %s\n", month_string, CLI_MSG_INVALID_MONTH);
